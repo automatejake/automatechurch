@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="kiosk_page" name="Library kiosk">
+        <t t-call="web.layout">
+            <t t-set="title" t-value="'%s Library' % company.name"/>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"/>
+                <t t-call-assets="web.assets_frontend" t-js="false"/>
+                <t t-call-assets="church_library.assets_kiosk" t-js="false"/>
+                <t t-call-assets="church_library.assets_kiosk" t-css="false"/>
+            </t>
+            <div id="o_library_kiosk" class="o_library_kiosk" t-att-data-token="token">
+                <header class="o_lk_bar">
+                    <div class="o_lk_name"><t t-out="company.name"/> Library</div>
+                    <div class="o_lk_date" id="o_lk_date"/>
+                </header>
+                <main class="o_lk_main">
+                    <!-- Start -->
+                    <section data-step="start" class="o_lk_step text-center">
+                        <i class="fa fa-id-card-o o_lk_icon"/>
+                        <h1>Scan your library card</h1>
+                        <p class="o_lk_lead">Hold the card under the scanner. To return a book, simply scan the book.</p>
+                        <button type="button" class="btn btn-outline-secondary btn-lg o_lk_camera d-none" data-action="camera">
+                            <i class="fa fa-camera me-2"/>Use the camera
+                        </button>
+                        <hr class="my-5"/>
+                        <p class="fs-5 mb-2">No library card yet?</p>
+                        <button type="button" class="btn btn-primary btn-lg px-5" data-action="signup">Get a library card</button>
+                    </section>
+                    <!-- Borrowing -->
+                    <section data-step="person" class="o_lk_step o_lk_wide d-none">
+                        <h2>Welcome, <span data-field="name"/>.</h2>
+                        <p class="o_lk_lead" data-field="hint">Scan each book you are taking.</p>
+                        <div class="o_lk_list">
+                            <div data-field="items"/>
+                            <div class="o_lk_waiting"><i class="fa fa-barcode me-2"/>Waiting for the next book&#8230;</div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <button type="button" class="btn btn-outline-secondary btn-lg o_lk_camera d-none" data-action="camera">
+                                <i class="fa fa-camera me-2"/>Use the camera
+                            </button>
+                            <span/>
+                            <button type="button" class="btn btn-primary btn-lg px-5" data-action="reset">Done</button>
+                        </div>
+                        <p class="text-muted small text-end mt-2">This screen goes back to the start after a short while.</p>
+                    </section>
+                    <!-- Sign up -->
+                    <section data-step="signup" class="o_lk_step text-center d-none">
+                        <i class="fa fa-id-card-o o_lk_icon"/>
+                        <h2>Get a library card</h2>
+                        <p class="o_lk_lead">Enter your name and email. We will send you a code to confirm it is yours.</p>
+                        <form data-form="signup" class="o_lk_form" autocomplete="off">
+                            <input type="text" name="name" class="form-control form-control-lg mb-3" placeholder="Your name" required="required"/>
+                            <input type="email" name="email" class="form-control form-control-lg mb-3" placeholder="Email address" required="required" inputmode="email"/>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Send me the code</button>
+                        </form>
+                        <button type="button" class="btn btn-link mt-3" data-action="reset">Cancel</button>
+                    </section>
+                    <!-- Code -->
+                    <section data-step="code" class="o_lk_step text-center d-none">
+                        <i class="fa fa-envelope-o o_lk_icon"/>
+                        <h2>Check your email</h2>
+                        <p class="o_lk_lead">We sent a 6-digit code to <b data-field="masked"/>. Enter it here and your library card will print.</p>
+                        <form data-form="code" class="o_lk_form" autocomplete="off">
+                            <input type="text" name="code" class="form-control form-control-lg text-center o_lk_code mb-3"
+                                   maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" required="required"/>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Print my card</button>
+                        </form>
+                        <button type="button" class="btn btn-link mt-3" data-action="reset">Cancel</button>
+                    </section>
+                    <!-- Printed -->
+                    <section data-step="printed" class="o_lk_step text-center d-none">
+                        <i class="fa fa-check-circle o_lk_icon"/>
+                        <h2>Welcome to the library, <span data-field="name"/>.</h2>
+                        <p class="o_lk_lead">Your card is printing. Scan it now to borrow your first book.</p>
+                        <button type="button" class="btn btn-primary btn-lg px-5" data-action="reset">Done</button>
+                    </section>
+                </main>
+                <div class="o_lk_toast d-none" id="o_lk_toast"/>
+                <div class="o_lk_video d-none" id="o_lk_video">
+                    <video playsinline="playsinline" muted="muted"/>
+                    <button type="button" class="btn btn-light btn-lg" data-action="camera-close">Close camera</button>
+                </div>
+                <iframe id="o_lk_print" class="o_lk_print" title="Library card"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="kiosk_card_page" name="Library card (kiosk print)">
+        <t t-call="web.layout">
+            <t t-set="title">Library card</t>
+            <t t-set="head">
+                <style>
+                    @page { size: 85.6mm 53.9mm; margin: 0; }
+                    html, body { margin: 0; padding: 0; background: #fff; }
+                    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                </style>
+            </t>
+            <t t-call="church_library.library_card_face"/>
+        </t>
+    </template>
+</odoo>

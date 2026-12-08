@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_library_category_user,library.category user,model_library_category,group_library_user,1,0,0,0
+access_library_category_manager,library.category manager,model_library_category,group_library_manager,1,1,1,1
+access_library_book_public,library.book public,model_library_book,base.group_public,1,0,0,0
+access_library_book_portal,library.book portal,model_library_book,base.group_portal,1,0,0,0
+access_library_book_user,library.book user,model_library_book,group_library_user,1,1,1,0
+access_library_book_manager,library.book manager,model_library_book,group_library_manager,1,1,1,1
+access_library_copy_user,library.copy user,model_library_copy,group_library_user,1,1,1,0
+access_library_copy_manager,library.copy manager,model_library_copy,group_library_manager,1,1,1,1
+access_library_loan_user,library.loan user,model_library_loan,group_library_user,1,1,1,0
+access_library_loan_manager,library.loan manager,model_library_loan,group_library_manager,1,1,1,1
+access_library_request_user,library.request user,model_library_request,group_library_user,1,1,1,0
+access_library_request_manager,library.request manager,model_library_request,group_library_manager,1,1,1,1
+access_library_signup_manager,library.signup manager,model_library_signup,group_library_manager,1,0,0,1
+access_library_lend_user,library.lend user,model_library_lend,group_library_user,1,1,1,0

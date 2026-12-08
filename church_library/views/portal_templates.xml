@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_home_library" inherit_id="portal.portal_my_home" name="Portal: My books">
+        <div id="portal_service_category" position="inside">
+            <t t-set="portal_service_category_enable" t-value="True"/>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/church_library/static/description/icon.png'"/>
+                <t t-set="title">My books</t>
+                <t t-set="url" t-value="'/my/books'"/>
+                <t t-set="text">Books you have borrowed and waiting lists</t>
+                <t t-set="placeholder_count" t-value="'library_count'"/>
+                <t t-set="show_count" t-value="True"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_breadcrumbs_library" inherit_id="portal.portal_breadcrumbs" name="Portal: My books breadcrumb">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'library'" class="breadcrumb-item active">My books</li>
+        </xpath>
+    </template>
+
+    <template id="library_cover" name="Library: small cover">
+        <img t-if="book.image_128" t-att-src="image_data_uri(book.image_128)" t-att-alt="book.name"
+             class="o_library_cover_sm"/>
+        <div t-else="" class="o_library_cover_sm o_library_cover_blank"><span/></div>
+    </template>
+
+    <template id="portal_my_books" name="My books">
+        <t t-call="portal.portal_layout">
+            <div class="o_library_my_books mt-3 mb-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+                    <h3 class="mb-0">My books</h3>
+                    <div class="small text-muted">
+                        <t t-if="partner.barcode">Library card <b t-out="partner.barcode"/> · </t>
+                        <t t-out="len(current_loans)"/><t t-if="max_books"> of <t t-out="max_books"/></t> books out
+                    </div>
+                </div>
+                <div t-if="message" class="alert alert-success mt-3" t-out="message"/>
+                <div t-if="error" class="alert alert-warning mt-3" t-out="error"/>
+
+                <h5 class="mt-4 mb-1">Borrowed now <span class="badge rounded-pill text-bg-light border" t-out="len(current_loans)"/></h5>
+                <p t-if="not current_loans" class="text-muted py-2 mb-0">You have no books out. <a href="/library">Browse the library</a></p>
+                <div t-foreach="current_loans" t-as="loan" class="o_library_row">
+                    <t t-call="church_library.library_cover"><t t-set="book" t-value="loan.book_id"/></t>
+                    <div class="flex-grow-1">
+                        <a class="fw-bold text-reset" t-att-href="loan.book_id.website_url" t-out="loan.book_id.name"/>
+                        <div class="text-muted small">Copy <t t-out="loan.copy_id.name"/> · borrowed <t t-out="loan.date_start" t-options="{'widget': 'date', 'format': 'MMM d'}"/></div>
+                    </div>
+                    <div class="text-end">
+                        <span t-attf-class="badge #{'text-bg-danger' if loan.is_late else 'text-bg-light border'}">
+                            <t t-if="loan.is_late">Late, was due </t><t t-else="">Due </t>
+                            <t t-out="loan.date_due" t-options="{'widget': 'date', 'format': 'MMM d'}"/>
+                        </span>
+                    </div>
+                </div>
+
+                <h5 class="mt-4 mb-1">Waiting list <span class="badge rounded-pill text-bg-light border" t-out="len(library_requests)"/></h5>
+                <p t-if="not library_requests" class="text-muted py-2 mb-0">You are not waiting for any books.</p>
+                <div t-foreach="library_requests" t-as="req" class="o_library_row">
+                    <t t-call="church_library.library_cover"><t t-set="book" t-value="req.book_id"/></t>
+                    <div class="flex-grow-1">
+                        <a class="fw-bold text-reset" t-att-href="req.book_id.website_url" t-out="req.book_id.name"/>
+                        <div class="text-muted small">Joined the line <t t-out="req.create_date" t-options="{'widget': 'date', 'format': 'MMM d'}"/></div>
+                    </div>
+                    <div class="text-end">
+                        <div t-if="req.state == 'ready'" class="fw-bold text-success">Set aside for you until <t t-out="req.ready_until" t-options="{'widget': 'date', 'format': 'MMM d'}"/></div>
+                        <div t-else="" class="fw-bold"><t t-out="req.position"/><t t-out="{1: 'st', 2: 'nd', 3: 'rd'}.get(req.position if req.position &lt; 20 else req.position % 10, 'th')"/> in line</div>
+                        <form t-attf-action="/my/books/leave/#{req.id}" method="post" class="d-inline">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">Leave the line</button>
+                        </form>
+                    </div>
+                </div>
+
+                <h5 class="mt-4 mb-1">History <span class="badge rounded-pill text-bg-light border" t-out="past_count"/></h5>
+                <p t-if="not past_loans" class="text-muted py-2 mb-0">Books you return will be listed here.</p>
+                <div t-foreach="past_loans" t-as="loan" class="o_library_row">
+                    <t t-call="church_library.library_cover"><t t-set="book" t-value="loan.book_id"/></t>
+                    <div class="flex-grow-1">
+                        <a class="fw-bold text-reset" t-att-href="loan.book_id.website_url" t-out="loan.book_id.name"/>
+                        <div class="text-muted small">Copy <t t-out="loan.copy_id.name"/></div>
+                    </div>
+                    <div class="text-end small text-muted">Returned <t t-out="loan.date_returned" t-options="{'widget': 'date', 'format': 'MMM d, y'}"/></div>
+                </div>
+                <div t-if="past_count &gt; len(past_loans)" class="text-center mt-3">
+                    <a href="/my/books?history=all">Show all <t t-out="past_count"/></a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

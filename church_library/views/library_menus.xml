@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_library_root" name="Library" sequence="45"
+              web_icon="church_library,static/description/icon.png"
+              groups="group_library_user"/>
+    <menuitem id="menu_library_books" name="Books" parent="menu_library_root"
+              action="action_library_book" sequence="10"/>
+    <menuitem id="menu_library_loans" name="Borrowed" parent="menu_library_root"
+              action="action_library_loan" sequence="20"/>
+    <menuitem id="menu_library_requests" name="Waiting lists" parent="menu_library_root"
+              action="action_library_request" sequence="30"/>
+    <menuitem id="menu_library_config" name="Configuration" parent="menu_library_root"
+              sequence="90" groups="group_library_manager"/>
+    <menuitem id="menu_library_settings" name="Settings" parent="menu_library_config"
+              action="action_library_settings" sequence="1"/>
+    <menuitem id="menu_library_categories" name="Categories" parent="menu_library_config"
+              action="action_library_category" sequence="10"/>
+    <menuitem id="menu_library_copies" name="All copies" parent="menu_library_config"
+              action="action_library_copy" sequence="20"/>
+</odoo>

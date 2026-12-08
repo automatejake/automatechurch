@@ -1,0 +1,120 @@
+$lk-wine: #6e1f24;
+$lk-ivory: #f4ead2;
+
+html, body {
+    height: 100%;
+}
+.o_library_kiosk {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f5f1e8;
+    user-select: none;
+    .o_lk_bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2.5rem;
+        background: $lk-wine;
+        color: $lk-ivory;
+    }
+    .o_lk_name {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.4rem;
+    }
+    .o_lk_date {
+        opacity: 0.8;
+        font-size: 0.9rem;
+    }
+    .o_lk_main {
+        flex-grow: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    .o_lk_step {
+        width: 100%;
+        max-width: 580px;
+        h1, h2 {
+            font-family: Georgia, "Times New Roman", serif;
+        }
+    }
+    .o_lk_wide {
+        max-width: 780px;
+    }
+    .o_lk_icon {
+        font-size: 76px;
+        color: $lk-wine;
+        margin-bottom: 1rem;
+    }
+    .o_lk_lead {
+        font-size: 1.2rem;
+        color: #6c757d;
+    }
+    .o_lk_form {
+        max-width: 420px;
+        margin: 0 auto;
+        user-select: text;
+    }
+    .o_lk_code {
+        font-size: 2rem;
+        letter-spacing: 0.5em;
+    }
+    .o_lk_list {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+    }
+    .o_lk_item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid #dee2e6;
+        font-size: 1.1rem;
+    }
+    .o_lk_waiting {
+        padding: 1.5rem;
+        text-align: center;
+        color: #6c757d;
+    }
+    .o_lk_toast {
+        position: fixed;
+        left: 50%;
+        bottom: 2.5rem;
+        transform: translateX(-50%);
+        max-width: 80vw;
+        padding: 1rem 1.75rem;
+        border-radius: 0.5rem;
+        font-size: 1.2rem;
+        color: #fff;
+        background: #198754;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        &.o_lk_error {
+            background: #b02a37;
+        }
+    }
+    .o_lk_video {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        video {
+            max-width: 90vw;
+            max-height: 70vh;
+            border-radius: 0.5rem;
+        }
+    }
+    .o_lk_print {
+        position: absolute;
+        width: 0;
+        height: 0;
+        border: 0;
+        visibility: hidden;
+    }
+}

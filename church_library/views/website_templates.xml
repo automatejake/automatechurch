@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="library_cover_lg" name="Library: cover">
+        <img t-if="book.image_512" t-att-src="image_data_uri(book.image_512)" t-att-alt="book.name"
+             t-attf-class="o_library_cover #{cover_class or ''}"/>
+        <div t-else="" t-attf-class="o_library_cover o_library_cover_blank #{cover_class or ''}">
+            <div class="o_library_cover_title" t-out="book.name"/>
+            <div class="o_library_cover_author" t-out="book.author"/>
+        </div>
+    </template>
+
+    <template id="library_availability" name="Library: availability line">
+        <span t-if="book.available_count" class="text-success">
+            <i class="fa fa-circle me-1 small"/><t t-out="book.available_count"/> on the shelf
+        </span>
+        <span t-elif="book.copy_count" class="text-muted">
+            <i class="fa fa-circle-o me-1 small"/>All out<t t-if="book.waiting_count"> · <t t-out="book.waiting_count"/> waiting</t>
+        </span>
+        <span t-else="" class="text-muted">Not on the shelf yet</span>
+    </template>
+
+    <template id="library_catalog" name="Parish Library">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Library</t>
+            <div id="wrap" class="o_library">
+                <div class="oe_structure" id="oe_structure_library_catalog_top"/>
+                <div class="container py-4">
+                    <h1>Parish Library</h1>
+                    <p class="text-muted">Books may be borrowed for <t t-out="company.library_loan_days"/> days. Borrow a book here and pick it up from the library shelf, or scan the QR code inside its cover with your phone.</p>
+                    <form action="/library" method="get" class="d-flex flex-wrap gap-2 align-items-center my-4">
+                        <input type="search" name="search" class="form-control" style="max-width: 340px;"
+                               placeholder="Search by title or author" t-att-value="search"/>
+                        <input t-if="category_id" type="hidden" name="category" t-att-value="category_id"/>
+                        <div class="d-flex flex-wrap gap-1 ms-md-3">
+                            <a t-attf-class="btn btn-sm #{'btn-primary' if not category_id and not available else 'btn-outline-secondary'}" href="/library">All</a>
+                            <a t-attf-class="btn btn-sm #{'btn-primary' if available else 'btn-outline-secondary'}" t-attf-href="/library?available=1#{'&amp;category=%s' % category_id if category_id else ''}">On the shelf now</a>
+                            <t t-foreach="categories" t-as="cat">
+                                <a t-attf-class="btn btn-sm #{'btn-primary' if cat.id == category_id else 'btn-outline-secondary'}" t-attf-href="/library?category=#{cat.id}" t-out="cat.name"/>
+                            </t>
+                        </div>
+                    </form>
+                    <p t-if="not books" class="text-muted my-5">No books found.</p>
+                    <div class="row">
+                        <div t-foreach="books" t-as="book" class="col-6 col-md-4 col-lg-3 mb-5 text-center">
+                            <a t-att-href="book.website_url" class="d-inline-block text-reset text-decoration-none">
+                                <t t-call="church_library.library_cover_lg"/>
+                                <div class="fw-bold mt-2" t-out="book.name"/>
+                            </a>
+                            <div class="text-muted small" t-out="book.author"/>
+                            <div class="small mt-1"><t t-call="church_library.library_availability"/></div>
+                            <div class="mt-2">
+                                <t t-if="partner">
+                                    <form t-if="book.available_count" t-attf-action="/library/book/#{book.id}/borrow" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button class="btn btn-primary btn-sm">Borrow</button>
+                                    </form>
+                                    <form t-elif="book.copy_count" t-attf-action="/library/book/#{book.id}/join" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button class="btn btn-outline-primary btn-sm">Join the waiting list</button>
+                                    </form>
+                                </t>
+                                <a t-else="" t-att-href="book.website_url" class="btn btn-outline-primary btn-sm">See the book</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="oe_structure" id="oe_structure_library_catalog_bottom"/>
+            </div>
+        </t>
+    </template>
+
+    <template id="library_book_page" name="Library book">
+        <t t-call="website.layout">
+            <t t-set="additional_title" t-value="book.name"/>
+            <div id="wrap" class="o_library">
+                <div class="container py-4">
+                    <nav><ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/library">Parish Library</a></li>
+                        <li class="breadcrumb-item active" t-out="book.name"/>
+                    </ol></nav>
+                    <div t-if="message" class="alert alert-success" t-out="message"/>
+                    <div t-if="error" class="alert alert-warning" t-out="error"/>
+                    <div class="row mt-3 g-5">
+                        <div class="col-md-4 col-lg-3 text-center">
+                            <t t-call="church_library.library_cover_lg"><t t-set="cover_class" t-value="'o_library_cover_xl'"/></t>
+                        </div>
+                        <div class="col-md-8 col-lg-9">
+                            <h1 t-out="book.name"/>
+                            <div class="text-muted fs-5 mb-3" t-out="book.author"/>
+                            <p t-if="book.description" t-out="book.description" style="white-space: pre-line;"/>
+                            <div class="border rounded p-3 my-4" style="max-width: 560px;">
+                                <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                                    <b>
+                                        <t t-if="book.available_count"><t t-out="book.available_count"/> of <t t-out="book.copy_count"/> on the shelf</t>
+                                        <t t-elif="book.copy_count"><t t-out="book.copy_count"/> <t t-if="book.copy_count == 1">copy, borrowed</t><t t-else="">copies, all borrowed or set aside</t></t>
+                                        <t t-else="">Not on the shelf yet</t>
+                                    </b>
+                                    <span t-if="not book.available_count and book.next_due_date" class="text-muted">
+                                        First due back <t t-out="book.next_due_date" t-options="{'widget': 'date', 'format': 'MMM d'}"/>
+                                    </span>
+                                </div>
+                                <t t-if="queue">
+                                    <div class="small text-muted mb-2">Waiting list</div>
+                                    <ul t-if="company.library_show_queue_names" class="list-group">
+                                        <li t-foreach="queue" t-as="req" t-attf-class="list-group-item d-flex justify-content-between #{'fw-bold' if partner and req.partner_id == partner else ''}">
+                                            <span><t t-out="req_index + 1"/>. <t t-out="req._short_name()"/><t t-if="partner and req.partner_id == partner"> (you)</t></span>
+                                            <span class="text-muted small">waiting since <t t-out="req.create_date" t-options="{'widget': 'date', 'format': 'MMM d'}"/></span>
+                                        </li>
+                                    </ul>
+                                    <div t-else="">
+                                        <t t-out="len(queue)"/> <t t-if="len(queue) == 1">person is</t><t t-else="">people are</t> waiting.
+                                        <t t-if="my_request and my_request.state == 'waiting'">You are <b><t t-out="my_request.position"/></b> in line.</t>
+                                    </div>
+                                </t>
+                                <div t-else="" class="small text-muted">Nobody is waiting.</div>
+                                <div t-if="company.library_hold_enabled" class="small text-muted mt-2">
+                                    When a copy comes back it is set aside <t t-out="company.library_hold_days"/> days for the first person in line.
+                                </div>
+                            </div>
+                            <t t-if="not partner">
+                                <a t-attf-href="/web/login?redirect=#{book.website_url}" class="btn btn-primary">Sign in to borrow</a>
+                            </t>
+                            <t t-elif="my_loan">
+                                <p class="fw-bold">You have this book. It is due back <t t-out="my_loan.date_due" t-options="{'widget': 'date', 'format': 'EEEE, MMMM d'}"/>.</p>
+                            </t>
+                            <t t-elif="my_request and my_request.state == 'ready'">
+                                <p class="fw-bold text-success">Copy <t t-out="my_request.copy_id.name"/> is set aside for you until <t t-out="my_request.ready_until" t-options="{'widget': 'date', 'format': 'EEEE, MMMM d'}"/>.</p>
+                                <form t-attf-action="/library/book/#{book.id}/leave" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button class="btn btn-outline-danger">I no longer need it</button>
+                                </form>
+                            </t>
+                            <t t-elif="my_request">
+                                <form t-attf-action="/library/book/#{book.id}/leave" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button class="btn btn-outline-danger">Leave the waiting list</button>
+                                </form>
+                            </t>
+                            <t t-elif="book.available_count">
+                                <form t-attf-action="/library/book/#{book.id}/borrow" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button class="btn btn-primary">Borrow</button>
+                                    <div class="small text-muted mt-2">We will set a copy aside for you to pick up from the library shelf.</div>
+                                </form>
+                            </t>
+                            <t t-elif="book.copy_count">
+                                <form t-attf-action="/library/book/#{book.id}/join" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button class="btn btn-primary">Join the waiting list</button>
+                                </form>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="library_copy_page" name="Library: scanned copy">
+        <t t-call="website.layout">
+            <t t-set="additional_title" t-value="book.name"/>
+            <div id="wrap" class="o_library">
+                <div class="container py-4" style="max-width: 520px;">
+                    <div class="text-center small text-muted mb-3">You scanned copy <t t-out="copy.name"/></div>
+                    <div class="text-center mb-3">
+                        <t t-call="church_library.library_cover_lg"/>
+                    </div>
+                    <h3 class="text-center mb-0" t-out="book.name"/>
+                    <div class="text-center text-muted mb-4" t-out="book.author"/>
+                    <div t-if="error" class="alert alert-warning" t-out="error"/>
+
+                    <t t-if="done_loan">
+                        <div class="alert alert-success text-center">
+                            <div class="fs-5 fw-bold"><i class="fa fa-check me-1"/>It is yours to read.</div>
+                            Please bring it back by <b t-out="done_loan.date_due" t-options="{'widget': 'date', 'format': 'EEEE, MMMM d'}"/>.
+                        </div>
+                        <a href="/my/books" class="btn btn-outline-primary w-100">See my books</a>
+                    </t>
+                    <t t-elif="copy.state == 'borrowed' and partner and copy.holder_id == partner">
+                        <p class="text-center">You have this copy. It is due back <b t-out="copy.date_due" t-options="{'widget': 'date', 'format': 'EEEE, MMMM d'}"/>.</p>
+                        <p class="text-center text-muted small">To return it, scan it at the library kiosk or hand it to the church office.</p>
+                    </t>
+                    <t t-elif="copy.state == 'borrowed'">
+                        <p class="text-center">This copy is already borrowed. If you found it on the shelf, please hand it to the church office.</p>
+                    </t>
+                    <t t-elif="not phone_enabled">
+                        <p class="text-center">Please borrow this book at the library kiosk.</p>
+                    </t>
+                    <t t-elif="not partner">
+                        <a t-att-href="login_url" class="btn btn-primary btn-lg w-100">Sign in to borrow</a>
+                        <p class="text-center text-muted small mt-3">Use the account you have on the parish website.</p>
+                    </t>
+                    <t t-elif="copy.state == 'held' and copy.holder_id != partner">
+                        <p class="text-center">This copy is set aside for someone on the waiting list. Please leave it on the shelf.</p>
+                    </t>
+                    <t t-elif="can_borrow_error">
+                        <div class="alert alert-warning text-center" t-out="can_borrow_error"/>
+                    </t>
+                    <t t-else="">
+                        <div class="border rounded p-3 mb-4">
+                            <div class="d-flex justify-content-between"><span class="text-muted">Borrowing as</span><b t-out="partner.name"/></div>
+                            <div class="d-flex justify-content-between mt-2"><span class="text-muted">Due back</span><b t-out="due_date" t-options="{'widget': 'date', 'format': 'EEEE, MMMM d'}"/></div>
+                            <div t-if="max_books" class="d-flex justify-content-between mt-2"><span class="text-muted">Books you have out</span><b><t t-out="out_count"/> of <t t-out="max_books"/></b></div>
+                        </div>
+                        <form method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Borrow this book</button>
+                        </form>
+                        <div class="text-center small text-muted mt-3">Not you? <a href="/web/session/logout?redirect=/library">Sign out</a></div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="library_loan_view_list" model="ir.ui.view">
+        <field name="name">library.loan.list</field>
+        <field name="model">library.loan</field>
+        <field name="arch" type="xml">
+            <list string="Borrowed books" create="0" decoration-danger="is_late" decoration-muted="state == 'returned'">
+                <header>
+                    <button name="%(church_library.action_library_lend)d" type="action" string="Lend a book"
+                            class="btn-primary" display="always"/>
+                </header>
+                <field name="book_id"/>
+                <field name="copy_id" string="Copy"/>
+                <field name="partner_id"/>
+                <field name="date_start"/>
+                <field name="date_due"/>
+                <field name="date_returned" optional="show"/>
+                <field name="channel" optional="hide"/>
+                <field name="is_late" column_invisible="True"/>
+                <field name="state" column_invisible="True"/>
+                <field name="fee_invoice_id" optional="hide"/>
+                <button name="action_return" type="object" string="Mark returned" icon="fa-undo"
+                        invisible="state == 'returned'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="library_loan_view_form" model="ir.ui.view">
+        <field name="name">library.loan.form</field>
+        <field name="model">library.loan</field>
+        <field name="arch" type="xml">
+            <form string="Loan" create="0">
+                <header>
+                    <button name="action_return" type="object" string="Mark returned" class="btn-primary"
+                            invisible="state == 'returned'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Late" bg_color="text-bg-danger" invisible="not is_late"/>
+                    <group>
+                        <group>
+                            <field name="book_id"/>
+                            <field name="copy_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="channel" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date_start" readonly="1"/>
+                            <field name="date_due"/>
+                            <field name="date_returned" readonly="1"/>
+                            <field name="days_late" invisible="not days_late"/>
+                            <field name="fee_invoice_id" invisible="not fee_invoice_id"/>
+                            <field name="is_late" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="library_loan_view_search" model="ir.ui.view">
+        <field name="name">library.loan.search</field>
+        <field name="model">library.loan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="book_id"/>
+                <field name="copy_id"/>
+                <field name="partner_id"/>
+                <filter name="filter_out" string="Borrowed now" domain="[('state', '=', 'out')]"/>
+                <filter name="filter_late" string="Late" domain="[('is_late', '=', True)]"/>
+                <filter name="filter_returned" string="Returned" domain="[('state', '=', 'returned')]"/>
+                <group>
+                    <filter name="group_partner" string="Borrower" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_book" string="Book" context="{'group_by': 'book_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_library_loan" model="ir.actions.act_window">
+        <field name="name">Borrowed books</field>
+        <field name="res_model">library.loan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_out': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No books are out right now</p>
+            <p>Books are borrowed at the kiosk, by phone, or with Lend a book.</p>
+        </field>
+    </record>
+</odoo>

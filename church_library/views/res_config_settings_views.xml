@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_library" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.library</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Library" string="Library" name="church_library" groups="church_library.group_library_manager">
+                    <block title="Borrowing" name="library_borrowing">
+                        <setting string="Loan length" help="How long a book may be kept. Each book can have its own length; this is used when it has none.">
+                            <div class="mt8"><field name="library_loan_days" class="oe_inline"/> days</div>
+                        </setting>
+                        <setting string="Books per person" help="The most books one person may have out at the same time.">
+                            <div class="mt8"><field name="library_max_books" class="oe_inline"/> books</div>
+                        </setting>
+                        <setting string="Late returns" help="What happens when a book is past its due date.">
+                            <field name="library_late_policy" widget="radio" class="mt8"/>
+                            <div class="mt8" invisible="library_late_policy != 'fee'">
+                                <field name="library_fee_per_day" class="oe_inline" widget="monetary"/> a day, up to
+                                <field name="library_fee_max" class="oe_inline" widget="monetary"/>
+                                <div class="text-muted">The fee is added as an invoice when the book comes back. They can pay it from their account on the parish website.</div>
+                            </div>
+                        </setting>
+                        <setting help="People signed in to their account can borrow a book by scanning the QR code inside its cover.">
+                            <field name="library_phone_borrow" string="Borrow by phone"/>
+                        </setting>
+                    </block>
+                    <block title="Waiting list" name="library_waiting">
+                        <setting help="When a book comes back, set it aside for the first person in line instead of putting it on the shelf. When off, the first person is told it is back on the shelf.">
+                            <field name="library_hold_enabled" string="Hold returned books for the next person"/>
+                            <div class="mt8" invisible="not library_hold_enabled">
+                                Keep it for <field name="library_hold_days" class="oe_inline"/> days, then offer it to the next person.
+                            </div>
+                        </setting>
+                        <setting help="On the website, show the line by first name and last initial. When off, it shows only how many people are waiting.">
+                            <field name="library_show_queue_names" string="Show who is waiting"/>
+                        </setting>
+                    </block>
+                    <block title="Kiosk" name="library_kiosk">
+                        <setting string="Library kiosk" help="Open this link on the tablet by the library shelf. Anyone with the link can use the kiosk, so make a new link if it is ever shared by mistake.">
+                            <field name="library_kiosk_url" readonly="1" widget="CopyClipboardChar" class="mt8"/>
+                            <div class="mt8">
+                                <button name="action_library_open_kiosk" type="object" string="Open kiosk" class="btn-link" icon="oi-arrow-right"/>
+                                <button name="action_library_new_kiosk_link" type="object" string="Make a new link" class="btn-link" icon="fa-refresh"
+                                        confirm="The tablet will need the new link. Continue?"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_library_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'church_library', 'bin_size': False}</field>
+    </record>
+</odoo>

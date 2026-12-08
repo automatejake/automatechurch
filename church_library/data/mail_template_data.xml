@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_template_ready" model="mail.template">
+        <field name="name">Library: your book is ready</field>
+        <field name="model_id" ref="model_library_request"/>
+        <field name="subject">Your book is ready: {{ object.book_id.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="email_layout_xmlid">mail.mail_notification_light</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div>
+    <p>Dear <t t-out="object.partner_id.name or ''"/>,</p>
+    <p>The copy of <strong t-out="object.book_id.name or ''"/> you were waiting for has come back. It is set aside for you on the library shelf.</p>
+    <p>We will keep it for you until <strong t-out="format_date(object.ready_until, date_format='EEEE, MMMM d') or ''"/>. After that it goes to the next person in line.</p>
+    <p style="margin: 24px 0;">
+        <a t-att-href="object.get_base_url() + '/my/books'" style="background-color: #875A7B; padding: 10px 18px; color: #fff; text-decoration: none; border-radius: 4px;">See my books</a>
+    </p>
+    <p>If you no longer need it, you can leave the line from that page so the next person can have it.</p>
+    <p>With love in Christ,<br/><t t-out="object.company_id.name or ''"/> Library</p>
+</div>
+        </field>
+    </record>
+
+    <record id="mail_template_back_on_shelf" model="mail.template">
+        <field name="name">Library: a copy is back on the shelf</field>
+        <field name="model_id" ref="model_library_request"/>
+        <field name="subject">Back on the shelf: {{ object.book_id.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="email_layout_xmlid">mail.mail_notification_light</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div>
+    <p>Dear <t t-out="object.partner_id.name or ''"/>,</p>
+    <p>A copy of <strong t-out="object.book_id.name or ''"/> has come back and is on the library shelf. You are first on the waiting list, so it is yours to borrow the next time you are at church.</p>
+    <p>With love in Christ,<br/><t t-out="object.company_id.name or ''"/> Library</p>
+</div>
+        </field>
+    </record>
+
+    <record id="mail_template_due_soon" model="mail.template">
+        <field name="name">Library: book due soon</field>
+        <field name="model_id" ref="model_library_loan"/>
+        <field name="subject">Due back {{ format_date(object.date_due, date_format='EEEE') }}: {{ object.book_id.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="email_layout_xmlid">mail.mail_notification_light</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div>
+    <p>Dear <t t-out="object.partner_id.name or ''"/>,</p>
+    <p>A gentle reminder that <strong t-out="object.book_id.name or ''"/> is due back on <strong t-out="format_date(object.date_due, date_format='EEEE, MMMM d') or ''"/>.</p>
+    <p>You can return it at the library kiosk by scanning the book, or hand it to the church office.</p>
+    <p>With love in Christ,<br/><t t-out="object.company_id.name or ''"/> Library</p>
+</div>
+        </field>
+    </record>
+
+    <record id="mail_template_overdue" model="mail.template">
+        <field name="name">Library: book is late</field>
+        <field name="model_id" ref="model_library_loan"/>
+        <field name="subject">Please return {{ object.book_id.name }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="email_layout_xmlid">mail.mail_notification_light</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div>
+    <p>Dear <t t-out="object.partner_id.name or ''"/>,</p>
+    <p><strong t-out="object.book_id.name or ''"/> was due back on <t t-out="format_date(object.date_due, date_format='MMMM d') or ''"/>. Others may be waiting for it, so please bring it back when you can.</p>
+    <p>Borrowing is paused until it comes back.<t t-if="object.company_id.library_late_policy == 'fee'"> A small late fee of <t t-out="format_amount(object.company_id.library_fee_per_day, object.currency_id)"/> a day applies, up to <t t-out="format_amount(object.company_id.library_fee_max, object.currency_id)"/>.</t></p>
+    <p>With love in Christ,<br/><t t-out="object.company_id.name or ''"/> Library</p>
+</div>
+        </field>
+    </record>
+
+    <record id="mail_template_signup_code" model="mail.template">
+        <field name="name">Library: card sign-up code</field>
+        <field name="model_id" ref="model_library_signup"/>
+        <field name="subject">Your library card code: {{ ctx.get('library_code') }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="email_layout_xmlid">mail.mail_notification_light</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div>
+    <p>Dear <t t-out="object.name or ''"/>,</p>
+    <p>Enter this code at the library kiosk and your card will print:</p>
+    <p style="font-size: 28px; letter-spacing: 6px; font-weight: bold; margin: 18px 0;" t-out="ctx.get('library_code') or ''"/>
+    <p>The code works for 15 minutes. If you did not ask for a library card, you can ignore this email.</p>
+    <p>With love in Christ,<br/><t t-out="object.company_id.name or ''"/> Library</p>
+</div>
+        </field>
+    </record>
+</odoo>

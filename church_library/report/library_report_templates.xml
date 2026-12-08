@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One card face, credit-card size. Used by the PDF and by the kiosk print page. -->
+    <template id="library_card_face">
+        <div class="o_library_card" style="width: 85.6mm; height: 53.9mm; overflow: hidden; position: relative; background: #fffdf8; font-family: Georgia, 'Times New Roman', serif; page-break-after: always; box-sizing: border-box;">
+            <div style="background: #6e1f24; color: #f4ead2; padding: 3.2mm 4.5mm 2.6mm;">
+                <div style="font-size: 12.5pt; line-height: 1.15;" t-out="partner.company_id.name or company.name"/>
+                <div style="font-size: 6.5pt; letter-spacing: 0.12em; opacity: 0.85;">PARISH LIBRARY CARD</div>
+            </div>
+            <div style="padding: 2.6mm 4.5mm 0;">
+                <div style="font-family: Arial, sans-serif; font-size: 6pt; color: #777;">Card holder</div>
+                <div style="font-size: 12pt; line-height: 1.2;" t-out="partner.name"/>
+            </div>
+            <div style="position: absolute; left: 4.5mm; right: 4.5mm; bottom: 2.4mm;">
+                <img t-att-src="'/report/barcode/?barcode_type=Code128&amp;value=%s&amp;width=700&amp;height=120&amp;humanreadable=0' % partner.barcode"
+                     style="width: 100%; height: 10mm; display: block;"/>
+                <div style="font-family: Arial, sans-serif; font-size: 7pt; color: #555; margin-top: 0.6mm;" t-out="partner.barcode"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_library_card">
+        <t t-call="web.basic_layout">
+            <t t-set="company" t-value="res_company"/>
+            <t t-foreach="docs" t-as="partner">
+                <t t-call="church_library.library_card_face"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_copy_label">
+        <t t-call="web.basic_layout">
+            <div class="page">
+                <t t-foreach="docs" t-as="copy">
+                    <div style="display: inline-block; width: 101mm; height: 50.8mm; padding: 4mm; box-sizing: border-box; vertical-align: top; page-break-inside: avoid; overflow: hidden;">
+                        <table style="width: 100%;"><tr>
+                            <td style="width: 40mm; vertical-align: middle;">
+                                <img t-att-src="'/report/barcode/?barcode_type=QR&amp;value=%s&amp;width=300&amp;height=300' % copy._qr_url()" style="width: 38mm; height: 38mm;"/>
+                            </td>
+                            <td style="vertical-align: middle; padding-left: 3mm; font-size: 9pt;">
+                                <div style="font-family: Georgia, serif; font-size: 11pt; color: #6e1f24;"><t t-out="copy.company_id.name"/> Library</div>
+                                <div style="margin-top: 1.5mm;" t-out="copy.book_id.name"/>
+                                <div style="color: #666;">Copy <t t-out="copy.name"/></div>
+                                <div style="margin-top: 2mm;">Scan with your phone to borrow.</div>
+                            </td>
+                        </tr></table>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>
