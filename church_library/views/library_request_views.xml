@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="library_request_view_list" model="ir.ui.view">
+        <field name="name">library.request.list</field>
+        <field name="model">library.request</field>
+        <field name="arch" type="xml">
+            <list string="Waiting lists" create="0" default_order="book_id, create_date" decoration-info="state == 'ready'" decoration-muted="state in ('done', 'expired', 'cancelled')">
+                <field name="book_id"/>
+                <field name="position" string="#"/>
+                <field name="partner_id"/>
+                <field name="create_date" string="Joined"/>
+                <field name="state" widget="badge" decoration-info="state == 'ready'"/>
+                <field name="copy_id" optional="show"/>
+                <field name="ready_until"/>
+                <button name="action_set_aside_now" type="object" string="Set aside" icon="fa-bookmark"
+                        invisible="state != 'waiting'"/>
+                <button name="action_cancel" type="object" string="Remove" icon="fa-times"
+                        invisible="state not in ('waiting', 'ready')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="library_request_view_search" model="ir.ui.view">
+        <field name="name">library.request.search</field>
+        <field name="model">library.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="book_id"/>
+                <field name="partner_id"/>
+                <filter name="filter_open" string="In line or set aside" domain="[('state', 'in', ('waiting', 'ready'))]"/>
+                <filter name="filter_ready" string="Set aside" domain="[('state', '=', 'ready')]"/>
+                <group>
+                    <filter name="group_book" string="Book" context="{'group_by': 'book_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_library_request" model="ir.actions.act_window">
+        <field name="name">Waiting lists</field>
+        <field name="res_model">library.request</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_filter_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nobody is waiting for a book</p>
+            <p>People join a waiting list from the parish website when every copy is out.</p>
+        </field>
+    </record>
+</odoo>

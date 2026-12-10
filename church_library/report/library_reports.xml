@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_library_card" model="report.paperformat">
+        <field name="name">Library card (credit-card size)</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <field name="page_width">86</field>
+        <field name="page_height">54</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_spacing">0</field>
+        <field name="disable_shrinking" eval="True"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="paperformat_library_labels" model="report.paperformat">
+        <field name="name">Library labels (Letter, 4 x 2 in)</field>
+        <field name="default" eval="False"/>
+        <field name="format">Letter</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">4</field>
+        <field name="margin_right">4</field>
+        <field name="header_spacing">0</field>
+        <field name="disable_shrinking" eval="True"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_library_card" model="ir.actions.report">
+        <field name="name">Library card</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">church_library.report_library_card</field>
+        <field name="report_file">church_library.report_library_card</field>
+        <field name="paperformat_id" ref="paperformat_library_card"/>
+        <field name="print_report_name">'Library card - %s' % (object.name or '').replace('/', '')</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('group_library_user'))]"/>
+    </record>
+
+    <record id="action_report_copy_label" model="ir.actions.report">
+        <field name="name">QR labels</field>
+        <field name="model">library.copy</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">church_library.report_copy_label</field>
+        <field name="report_file">church_library.report_copy_label</field>
+        <field name="paperformat_id" ref="paperformat_library_labels"/>
+        <field name="print_report_name">'Library labels'</field>
+        <field name="binding_model_id" ref="model_library_copy"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
